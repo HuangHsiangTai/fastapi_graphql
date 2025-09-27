@@ -8,7 +8,9 @@
     }
   },
   "workspaceFolder": "/workspaces/fastapi_graphql",
-  "forwardPorts": [8000],
+  "forwardPorts": [
+    8000
+  ],
   "portsAttributes": {
     "8000": {
       "label": "FastAPI GraphQL"
@@ -24,14 +26,21 @@
         "python.defaultInterpreterPath": "/usr/local/bin/python",
         "python.analysis.extraPaths": [
           "${containerWorkspaceFolder}"
-        ]
+        ],
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff"
+        },
+        "editor.formatOnSave": true,
+        "ruff.lint.run": "onSave",
+        "ruff.format.enable": true
       },
       "extensions": [
         "ms-python.python",
         "ms-python.vscode-pylance",
         "ms-python.black-formatter",
+        "charliermarsh.ruff",
         "tamasfe.even-better-toml",
-        "GraphQL.vscode-graphql",
+        "mhutchie.git-graph",
         "openai.chatgpt"
       ]
     }

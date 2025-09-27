@@ -7,3 +7,6 @@ WORKDIR /workspaces/fastapi_graphql
 
 # Upgrade pip to the latest version
 RUN pip install --no-cache-dir --upgrade pip
+
+# Install Ruff for linting/formatting
+RUN pip install --no-cache-dir ruff
