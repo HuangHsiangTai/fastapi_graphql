@@ -4,24 +4,18 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
-from typing import AsyncGenerator, Callable, List, Optional
+from typing import AsyncGenerator, Callable, List, Optional, cast
 
-from fastapi import FastAPI, Request
-from pydantic import EmailStr
-from sqlmodel import Field, Session, SQLModel, create_engine, select
 import strawberry
-from strawberry.exceptions import GraphQLError
+from fastapi import FastAPI, Request
+from graphql import GraphQLError
+from pydantic import ConfigDict, EmailStr
+from sqlmodel import Field, Session, SQLModel, create_engine, select
+from sqlmodel._compat import SQLModelConfig
 from strawberry.experimental.pydantic import input as pydantic_input
 from strawberry.experimental.pydantic import type as pydantic_type
-from strawberry.fastapi import GraphQLRouter
+from strawberry.fastapi import BaseContext, GraphQLRouter
 from strawberry.types import Info
-
-
-try:  # pragma: no cover - compatibility shim for Pydantic v1/v2
-    from pydantic import ConfigDict
-except ImportError:  # pragma: no cover
-    ConfigDict = None
-
 
 DATABASE_URL = "sqlite:///./users.db"
 engine = create_engine(
@@ -50,25 +44,19 @@ class UserUpdate(SQLModel):
 class UserRead(UserBase):
     id: int
 
-    if ConfigDict is not None:
-        model_config = ConfigDict(from_attributes=True)
-    else:  # pragma: no cover - Pydantic v1 fallback
-        class Config:
-            orm_mode = True
+    model_config: SQLModelConfig = cast(
+        SQLModelConfig, ConfigDict(from_attributes=True)
+    )
 
 
 def _model_dump(model: SQLModel, *, exclude_unset: bool = False) -> dict:
-    """Return model data regardless of Pydantic major version."""
+    """Return model data using Pydantic v2 APIs."""
 
-    if hasattr(model, "model_dump"):
-        return model.model_dump(exclude_unset=exclude_unset)
-    return model.dict(exclude_unset=exclude_unset)
+    return model.model_dump(exclude_unset=exclude_unset)
 
 
 def _user_to_read(user: User) -> UserRead:
-    if hasattr(UserRead, "model_validate"):
-        return UserRead.model_validate(user, from_attributes=True)
-    return UserRead.from_orm(user)  # type: ignore[attr-defined]
+    return UserRead.model_validate(user, from_attributes=True)
 
 
 @pydantic_type(model=UserRead, all_fields=True)
@@ -116,7 +104,7 @@ app = FastAPI(title="FastAPI + Strawberry GraphQL", version="0.1.0")
 
 
 @dataclass
-class GraphQLContext:
+class GraphQLContext(BaseContext):
     request: Request
     session_factory: Callable[[], Session]
     notifier: UserUpdateNotifier
@@ -140,7 +128,7 @@ def _to_user_type(user: User) -> UserType:
 @strawberry.type
 class Query:
     @strawberry.field
-    def user(self, info: Info, id: int) -> Optional[UserType]:
+    def user(self, info: Info, id: int) -> UserType | None:
         with info.context.get_session() as session:
             user = session.get(User, id)
             if user is None:

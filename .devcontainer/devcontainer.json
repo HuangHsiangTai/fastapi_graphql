@@ -27,11 +27,13 @@
         "python.analysis.extraPaths": [
           "${containerWorkspaceFolder}"
         ],
+        "editor.codeActionsOnSave": {
+          "source.organizeImports": "always"
+        },
         "[python]": {
           "editor.defaultFormatter": "charliermarsh.ruff"
         },
         "editor.formatOnSave": true,
-        "ruff.lint.run": "onSave",
         "ruff.format.enable": true
       },
       "extensions": [
