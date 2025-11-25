@@ -1,0 +1,18 @@
+[tool.ruff]
+# Match the container's Python version
+target-version = "py311"
+line-length = 88
+src = ["."]
+
+[tool.ruff.lint]
+# Basic, widely-accepted rule sets (pycodestyle, pyflakes, warnings, isort)
+select = ["E", "F", "W", "I"]
+ignore = []
+fixable = ["ALL"]
+
+[tool.ruff.format]
+# Enable Ruff formatter for consistent code style
+docstring-code-format = true
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"

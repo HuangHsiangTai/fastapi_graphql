@@ -1,0 +1,50 @@
+{
+  "name": "FastAPI GraphQL",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "..",
+    "args": {
+      "VARIANT": "3.11"
+    }
+  },
+  "workspaceFolder": "/workspaces/fastapi_graphql",
+  "forwardPorts": [
+    8000
+  ],
+  "portsAttributes": {
+    "8000": {
+      "label": "FastAPI GraphQL"
+    }
+  },
+  "postCreateCommand": "pip install --no-cache-dir -r requirement.txt",
+  "remoteEnv": {
+    "PYTHONPATH": "${containerWorkspaceFolder}"
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python",
+        "python.analysis.extraPaths": [
+          "${containerWorkspaceFolder}"
+        ],
+        "editor.codeActionsOnSave": {
+          "source.organizeImports": "always"
+        },
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff"
+        },
+        "editor.formatOnSave": true,
+        "ruff.format.enable": true
+      },
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.black-formatter",
+        "charliermarsh.ruff",
+        "tamasfe.even-better-toml",
+        "mhutchie.git-graph",
+        "openai.chatgpt"
+      ]
+    }
+  }
+}
